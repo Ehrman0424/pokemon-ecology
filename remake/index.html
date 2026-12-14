@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>旷野纪行 V5.0 · 野外调查</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>旷野纪行 V5.1 · 野外调查</title><style>
 *{box-sizing:border-box}body{margin:0;background:#172f32;color:#fff;font:13px system-ui;overflow:hidden}html,body{width:100%;height:100%;height:100dvh}canvas{position:fixed;inset:0;width:100vw!important;height:100dvh!important;display:block;touch-action:none}#hud{position:fixed;left:max(20px,env(safe-area-inset-left));top:18px;text-shadow:0 2px 6px #203e36;pointer-events:none}h1{margin:0;font:600 24px system-ui;letter-spacing:5px}#hud p{margin:5px 0}#assetStatus{max-width:42vw;line-height:1.5;overflow-wrap:anywhere;font-size:11px}#menu{flex-wrap:wrap;justify-content:flex-end;max-width:62vw;position:fixed;top:18px;right:max(18px,env(safe-area-inset-right));display:flex;gap:8px}button,a{font:inherit;background:#203e36da;border:1px solid #e5dbb580;border-radius:9px;padding:10px 15px;color:#fff;text-decoration:none;touch-action:none}#joy{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:24px;width:116px;height:116px;border:1px solid #fff8;border-radius:50%;background:#25463744;touch-action:none}#knob{position:absolute;left:37px;top:37px;width:42px;height:42px;border:1px solid #fff9;border-radius:50%;background:#dfd9b7b0;pointer-events:none}#gate{display:none;position:fixed;inset:0;background:#173b36;z-index:9;place-content:center;text-align:center;padding:24px}#loading{position:fixed;inset:0;display:grid;place-content:center;background:#173b36;z-index:8;text-align:center}#hint{position:fixed;bottom:18px;right:24px;text-shadow:0 1px 5px #000} #stage{position:fixed;left:50%;top:50%;width:100vw;height:100dvh;transform:translate(-50%,-50%);overflow:hidden}#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important}#stage #hud,#stage #menu,#stage #joy,#stage #hint,#stage #loading{position:absolute}#menu{max-width:62%;}#assetStatus{max-width:42%;} @media(orientation:portrait){#stage{width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
 #actions{position:absolute;right:18px;bottom:18px;display:grid;grid-template-columns:repeat(3,56px);gap:7px;align-items:center}#actions button{border-radius:50%;width:56px;height:56px;padding:0;font-size:12px;background:#203e36bd}#actions #throw{width:65px;height:65px;background:#a75d47e8;border:2px solid #f8e5c1}#actions button.on{background:#c1a260;color:#172f32}#reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;color:white;text-shadow:0 1px 4px black;pointer-events:none}#toast{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);background:#173b36db;padding:8px 18px;border-radius:12px;pointer-events:none;text-align:center}#sheet{position:absolute;inset:8% 20%;overflow:auto;background:#153c36f5;border:1px solid #ddd3a0;border-radius:15px;padding:14px;z-index:5}#sheet button{padding:6px 12px}#sheet p{margin:8px 0}#hint{right:190px;font-size:11px}#menu{gap:5px}#menu button,#menu a{padding:6px 9px;font-size:11px}#actions[hidden],#reticle[hidden],#sheet[hidden],#toast[hidden],button[hidden]{display:none!important}
 #sheet{overscroll-behavior:contain;touch-action:pan-y}
@@ -10,7 +10,18 @@
 #sheet progress{width:100%;accent-color:#8ae4bf}
 #hint.tracking{left:50%;right:auto;transform:translateX(-50%);background:#102e29eb;color:#ffe3a3;padding:6px 12px;border-radius:16px;white-space:nowrap;pointer-events:none}
 #reticle{font-size:18px;white-space:nowrap}
-</style><div id="stage"><div id="hud"><h1>旷野纪行</h1><p>翡翠湖谷 · V5.0 野外调查</p><p id="perf">初始化</p><p id="assetStatus">资产准备中</p><p id="natureStatus">自然资产加载中</p><p id="region">南部草甸</p></div><div id="menu"><button id="light">昼夜</button><button id="photo">摄影</button><button id="quality">画质</button><button id="assets">导入模型</button><button id="pokemonTest" hidden>启用个人模型</button><select id="species" aria-label="导入精灵" style="background:#203e36;color:white;border-radius:8px"><option value="25">皮卡丘</option><option value="1">妙蛙种子</option><option value="6">喷火龙</option><option value="4">小火龙</option><option value="133">伊布</option><option value="144">急冻鸟</option><option value="131">拉普拉斯</option><option value="130">暴鲤龙</option><option value="150">超梦</option></select><input id="modelFile" type="file" accept=".glb" hidden><a href="https://github.com/Pokemon-3D-api/assets" target="_blank" rel="noopener">模型来源</a><a href="https://quaternius.com/packs/stylizednaturemegakit" target="_blank" rel="noopener">自然资产 CC0</a><a href="../legacy.html">旧版</a></div><div id="actions"><button id="aim">瞄准</button><button id="throw">投掷</button><button id="dodge">闪避</button><button id="crouch">潜行</button><button id="item">精灵球</button><button id="dex">图鉴</button><button id="map">地图</button><button id="bag">背包</button><button id="sprint">奔跑</button></div><div id="reticle" hidden>＋</div><div id="toast" hidden></div><div id="sheet" hidden></div><div id="joy"><div id="knob"></div></div><div id="hint">拖动视角 · 摇杆移动 / WASD</div><div id="loading">正在加载三维引擎…<p><a href="../legacy.html">返回旧版</a></p></div>
+
+#reticle{top:25%;font:600 13px/1.65 system-ui;text-align:center;white-space:pre;background:#112e2be6;color:#ffedbf;padding:5px 14px;border:1px solid #ffd89080;border-radius:12px}
+#assetStatus{max-width:none}
+#perf,#natureStatus{display:none}
+#hud{font-size:12px}
+#hud h1{font-size:20px}
+#menu.toolsClosed>:nth-child(n+5){display:none}
+#menu:not(.toolsClosed){background:#123832ed;padding:8px;border-radius:12px;z-index:4}
+#hint{max-width:45%;text-align:center}
+#sheet{background:#102e2cfa}
+#sheet small{font-size:12px}
+</style><div id="stage"><div id="hud"><h1>旷野纪行</h1><p>翡翠湖谷 · V5.1 野外调查</p><p id="perf">初始化</p><p id="assetStatus">资产准备中</p><p id="natureStatus">自然资产加载中</p><p id="region">南部草甸</p></div><div id="menu" class="toolsClosed"><button id="light">昼夜</button><button id="photo">摄影</button><button id="quality">画质</button><button id="tools">更多</button><button id="assets">导入模型</button><button id="pokemonTest" hidden>启用个人模型</button><select id="species" aria-label="导入精灵" style="background:#203e36;color:white;border-radius:8px"><option value="25">皮卡丘</option><option value="1">妙蛙种子</option><option value="6">喷火龙</option><option value="4">小火龙</option><option value="133">伊布</option><option value="144">急冻鸟</option><option value="131">拉普拉斯</option><option value="130">暴鲤龙</option><option value="150">超梦</option></select><input id="modelFile" type="file" accept=".glb" hidden><a href="https://github.com/Pokemon-3D-api/assets" target="_blank" rel="noopener">模型来源</a><a href="https://quaternius.com/packs/stylizednaturemegakit" target="_blank" rel="noopener">自然资产 CC0</a><a href="../legacy.html">旧版</a></div><div id="actions"><button id="aim">瞄准</button><button id="throw">投掷</button><button id="dodge">闪避</button><button id="crouch">潜行</button><button id="item">精灵球</button><button id="dex">图鉴</button><button id="map">地图</button><button id="bag">背包</button><button id="sprint">奔跑</button></div><div id="reticle" hidden>＋</div><div id="toast" hidden></div><div id="sheet" hidden></div><div id="joy"><div id="knob"></div></div><div id="hint">拖动视角 · 摇杆移动 / WASD</div><div id="loading">正在加载三维引擎…<p><a href="../legacy.html">返回旧版</a></p></div>
 </div><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script><script type="module">
 import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 const scene=new T.Scene();scene.background=new T.Color(0x9fcbe0);const sky=new T.Mesh(new T.SphereGeometry(170,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0}},vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 dir;uniform float night;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}void main(){vec3 d=normalize(dir);float h=max(0.,d.y);vec3 col=mix(vec3(.69,.83,.87),vec3(.16,.46,.72),smoothstep(0.,.9,h));vec2 p=d.xz/max(.17,h)*2.2;float n=.57*noise(p)+.28*noise(p*2.1)+.15*noise(p*4.2);float cloud=smoothstep(.51,.65,n)*smoothstep(.05,.22,h);col=mix(col,mix(vec3(.67,.72,.78),vec3(1.,.97,.86),smoothstep(.53,.78,n)),cloud);col=mix(col,col*vec3(.16,.22,.4),night);gl_FragColor=vec4(col,1.);}` }));sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);scene.fog=new T.FogExp2(0xaacbd4,.012);
@@ -43,26 +54,181 @@ async function loadPokemon(o){const path='Pokemon-3D-api/assets';let errors=[];f
 let previewAllowed=false;try{previewAllowed=localStorage.getItem('pokemon-personal-preview')==='yes'}catch(e){}let activeLoads=0,ecologyClock=0;const discovered=new Set();function available(o){return (o.id!==150||night)&&(!o.respawnAt||time>=o.respawnAt)}function ecology(){let zone=player.x>20?'东部暖岩坡':player.x< -20&&player.z<0?'西北高岭':player.x< -17?'西部密林':player.z< -2?'翡翠湖畔':'南部草甸';$('region').textContent=zone+(night?' · 夜间':' · 白昼');let nearby=subjects.filter(o=>available(o)&&Math.hypot(o.x-player.x,o.z-player.z)<23);for(let o of nearby){if(o.model||o.loading||activeLoads>=2||performance.now()<(o.retryAt||0)||!previewAllowed)continue;o.loading=true;activeLoads++;loadPokemon(o).catch(e=>{o.retryAt=performance.now()+30000;console.warn(o.name,e)}).finally(()=>{activeLoads--;o.loading=false})}status.textContent='已遇见 '+subjects.filter(known).length+'/'+subjects.length+' · 附近 '+nearby.filter(o=>o.model).length+' · '+(activeLoads?'生态加载中':'自由探索');}
 testButton.hidden=previewAllowed;testButton.onclick=()=>{if(!confirm('第三方精灵模型仅供个人研究测试，未获公开发行授权。是否启用自动生态加载？'))return;previewAllowed=true;try{localStorage.setItem('pokemon-personal-preview','yes')}catch(e){}testButton.hidden=true;ecology()};
 document.getElementById('assets').onclick=()=>document.getElementById('modelFile').click();document.getElementById('modelFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>30*1024*1024)throw Error('请使用30MB以内的优化模型');let o=subjects.find(q=>q.id===Number(document.getElementById('species').value));let g=await loader.parseAsync(await f.arrayBuffer(),'');let n=installModel(o,g);status.textContent=o.name+' 已导入 · '+n+' 动画片段（未上传）'}catch(err){status.textContent='导入失败：'+err.message}finally{e.target.value=''}};
-let player=new T.Vector3(10,H(10,12),12),yaw=0,pitch=-.20,keys={},joy=[0,0],drag=null,frozen=false,night=false,scale=1.5;const $=id=>document.getElementById(id);const hero=new T.Group();scene.add(hero);const torso=new T.Group();hero.add(torso);mesh(sphere,0x284d74,0,1.02,0,.25,.34,.17,torso);mesh(sphere,0xf1c29a,0,1.53,0,.23,.25,.21,torso);mesh(sphere,0x362b27,0,1.66,-.035,.235,.15,.22,torso);mesh(box,0xc2a16a,0,1.03,-.20,.36,.38,.18,torso);const limbs=[];for(let k of [-1,1]){let leg=new T.Group();leg.position.set(k*.12,.78,0);hero.add(leg);mesh(sphere,0x374454,0,-.28,0,.10,.30,.10,leg);mesh(box,0x46382b,0,-.69,.055,.19,.17,.29,leg);let arm=new T.Group();arm.position.set(k*.29,1.23,0);hero.add(arm);mesh(sphere,0x315e88,0,-.19,0,.08,.22,.08,arm);mesh(sphere,0xf1c29a,0,-.41,0,.075,.09,.075,arm);limbs.push({leg,arm,k})}const look=new T.Vector3(),desired=new T.Vector3();let cameraReady=false,walkPhase=0;addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);let cv=renderer.domElement;function localPoint(e){let r=document.getElementById('stage').getBoundingClientRect();return matchMedia('(orientation:portrait)').matches?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]}cv.onpointerdown=e=>{drag=localPoint(e);cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){let p=localPoint(e);yaw-=(p[0]-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(p[1]-drag[1])*.005,-1,1);drag=p}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+let player=new T.Vector3(10,H(10,12),12),yaw=0,pitch=-.20,keys={},joy=[0,0],drag=null,frozen=false,night=false,scale=1.5;const $=id=>document.getElementById(id);$('tools').onclick=()=>{
+ const closed=$('menu').classList.toggle('toolsClosed');
+ $('tools').textContent=closed?'更多':'收起';
+ for(const id of ['perf','natureStatus'])$(id).style.display=closed?'none':'block';
+};
+const hero=new T.Group();scene.add(hero);const torso=new T.Group();hero.add(torso);mesh(sphere,0x1a6864,0,1.02,0,.25,.34,.17,torso);mesh(sphere,0xf1c29a,0,1.53,0,.23,.25,.21,torso);mesh(sphere,0x362b27,0,1.66,-.035,.235,.15,.22,torso);mesh(box,0xc2a16a,0,1.03,-.20,.36,.38,.18,torso);const limbs=[];for(let k of [-1,1]){let leg=new T.Group();leg.position.set(k*.12,.78,0);hero.add(leg);mesh(sphere,0x374454,0,-.28,0,.10,.30,.10,leg);mesh(box,0x46382b,0,-.69,.055,.19,.17,.29,leg);let arm=new T.Group();arm.position.set(k*.29,1.23,0);hero.add(arm);mesh(sphere,0x315e88,0,-.19,0,.08,.22,.08,arm);mesh(sphere,0xf1c29a,0,-.41,0,.075,.09,.075,arm);limbs.push({leg,arm,k})}
+// Bake rigid details per joint into one vertex-coloured mesh.
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const coatMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.81});
+const round=new T.SphereGeometry(1,12,9);
+function bake(group){
+  const parts=[];
+  for(const m of [...group.children]){
+    if(!m.isMesh) continue;
+    m.updateMatrix();
+    const geo=m.geometry.clone().applyMatrix4(m.matrix);
+    const rgb=new Float32Array(geo.attributes.position.count*3);
+    for(let i=0;i<rgb.length;i+=3)m.material.color.toArray(rgb,i);
+    geo.setAttribute('color',new T.BufferAttribute(rgb,3));
+    parts.push(geo);group.remove(m);m.material.dispose();
+  }
+  const body=new T.Mesh(mergeGeometries(parts),coatMat);
+  body.castShadow=body.receiveShadow=true;
+  group.add(body);
+}
+function joint(parent,x,y,z){
+  const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g;
+}
+function part(g,color,x,y,z,w,h,d,tilt=0,roll=0,shape=round){
+  const m=mesh(shape,color,x,y,z,w,h,d,g);
+  m.rotation.set(tilt,0,roll);return m;
+}
+const jade=0x1a6864, leather=0x78442d, brass=0xffbf52, linen=0xffe5af, ink=0x292438;
+function outfit(){
+  part(torso,jade,0,.86,0,.32,.39,.23,0,0,cyl);
+  part(torso,leather,0,.94,0,.29,.085,.21,0,0,cyl);
+  part(torso,0xd45231,0,1.33,0,.28,.093,.25);
+  part(torso,0xd45231,.21,1.17,-.2,.064,.23,.053,.37,.29);
+  part(torso,0xc68b43,0,1.75,0,.405,.095,.39,0,0,cyl);
+  part(torso,0xd4a75a,0,1.83,0,.261,.149,.25);
+  part(torso,jade,0,1.815,0,.259,.041,.25,0,0,cyl);
+  part(torso,leather,0,1.05,-.235,.43,.43,.20,0,0,box);
+  part(torso,0xb86c38,0,1.12,-.339,.21,.116,.034);
+  part(torso,linen,0,1.285,-.257,.094,.55,.09,0,Math.PI/2,cyl);
+  for(let k of [-1,1]){
+    part(torso,ink,k*.085,1.54,.193,.019,.032,.015);
+    part(torso,0xf0be97,k*.216,1.52,0,.038,.055,.05);
+    part(torso,0x512725,k*.133,1.109,-.36,.045,.41,.03,0,0,box);
+    part(torso,brass,k*.133,1.055,-.38,.058,.055,.018,0,0,box);
+    part(torso,leather,k*.19,1.17,.105,.042,.17,.041,0,k*-.24);
+  }
+  bake(torso);
+  for(const {arm,leg} of limbs){
+    part(arm,jade,0,-.12,0,.108,.185,.114);
+    part(arm,linen,0,-.292,0,.091,.085,.09,0,0,cyl);
+    part(leg,leather,0,-.57,0,.107,.239,.11,0,0,cyl);
+    part(leg,0xba834c,0,-.465,0,.113,.055,.116,0,0,cyl);
+    bake(arm);bake(leg);
+  }
+}
+outfit();
+hero.rotation.y=Math.PI;
+function buildStag(){
+  const o=slot('枝角鹿',10,5.7,1.65);
+  const body=joint(o.g,0,0,0),neck=joint(body,0,.91,.32),feet=[];
+  Object.assign(o,{id:10001,habitat:'land',model:body});
+  const fur=0xba572f,shadow=0x603525,cream=0xffdfab;
+  part(body,fur,0,.87,0,.29,.345,.61);
+  part(body,cream,0,.758,.045,.252,.253,.53);
+  part(body,cream,0,1.04,-.56,.072,.195,.083,-.71);
+  part(neck,fur,0,.208,.112,.185,.395,.199,.42);
+  part(neck,cream,0,.16,.23,.137,.28,.119,.39);
+  part(neck,fur,0,.514,.24,.217,.228,.245);
+  part(neck,cream,0,.444,.441,.129,.106,.166);
+  part(neck,ink,0,.472,.57,.076,.052,.046);
+  for(let k of [-1,1]){
+    part(neck,shadow,.237*k,.664,.17,.091,.204,.06,-.35,-k*.99);
+    part(neck,0xee9c76,.247*k,.669,.207,.054,.161,.034,-.35,-k*.99);
+    part(neck,ink,.157*k,.55,.381,.037,.053,.034);
+    part(neck,0xffffff,.167*k,.571,.407,.012,.014,.012);
+    part(neck,brass,.163*k,.82,.182,.034,.252,.035,-.4,-k*.38,cyl);
+    part(neck,brass,.245*k,.936,.135,.027,.141,.028,.45,-k*.81,cyl);
+    part(neck,0x45a981,.31*k,1.019,.188,.048,.119,.023,.4,-k*.91);
+    part(neck,jade,.207*k,1.073,.087,.052,.132,.035,-.21,k*.32);
+    for(let i=0;i<5;i++){
+      const z=(i-2)*.16,y=i%2?.99:1.075;
+      const x=.29*Math.sqrt(1-((y-.87)/.345)**2-(z/.61)**2);
+      part(body,cream,k*x,y,z,.02,.037,.049);
+    }
+    for(let end of [-1,1]){
+      const leg=joint(body,k*.147,.828,end*.354);
+      part(leg,fur,0,-.162,0,.099,.257,.119);
+      part(leg,shadow,0,-.525,0,.062,.465,.061,0,0,cyl);
+      part(leg,cream,0,-.67,0,.069,.112,.068,0,0,cyl);
+      part(leg,ink,0,-.774,.023,.071,.067,.094);
+      bake(leg);feet.push({leg,phase:k*end});
+    }
+  }
+  bake(body);bake(neck);
+  o.animate=()=>{
+    const pace=o.alert>.7?10:4;
+    body.position.y=.012*Math.sin(time*pace*2);
+    neck.rotation.x=o.fedUntil>time?1.82+.08*Math.sin(time*5):.09*Math.sin(time*2)-o.alert*.19;
+    neck.rotation.y=.19*Math.sin(time*1.54);
+    for(const {leg,phase} of feet)leg.rotation.x=phase*Math.sin(time*pace)*(o.fedUntil>time?0:.2);
+  };
+}
+buildStag();
+// Clusters of alpine flowers and low, weathered stones along the shore.
+{
+  const flower=new T.Group();
+  partStem();
+  function partStem(){
+    mesh(cyl,0x48742f,0,.134,0,.009,.27,.009,flower);
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*.4;
+      const petal=mesh(new T.SphereGeometry(1,6,4),0xfff3d7,Math.sin(a)*.04,.27,Math.cos(a)*.04,.029,.016,.041,flower);
+      petal.rotation.y=a;
+    }
+    mesh(new T.SphereGeometry(1,6,4),0xffab23,0,.286,0,.028,.021,.028,flower);
+  }
+  function plant(){
+    bake(flower);
+    const blooms=new T.InstancedMesh(flower.children[0].geometry,coatMat,360);
+    const stones=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),new T.MeshStandardMaterial({flatShading:true}),100);
+    let n=0,m=0;
+    for(let i=0;i<40;i++){
+      const cx=10+Math.cos(i*2.4)*(.34*i+2),cz=9+Math.sin(i*2.4)*(.32*i+2);
+      for(let j=0;j<9;j++){
+        const x=cx+Math.sin(71*i+j*5)*j*.16,z=cz+Math.cos(i+7*j)*j*.13;
+        if(H(x,z)<.4)continue;
+        dummy.position.set(x,H(x,z)-.01,z);
+        dummy.scale.setScalar(.8+(j%4)*.22);
+        dummy.rotation.set(.06*j,i,.15);dummy.updateMatrix();
+        blooms.setMatrixAt(n,dummy.matrix);
+        blooms.setColorAt(n++,new T.Color([0xffdf89,0xffffff,0xffa6a3][i%3]));
+      }
+    }
+    for(let i=0;i<100;i++){
+      const a=i*2.4,r=8+Math.sin(43*i)*2,x=r*Math.cos(a),z=-10+r*Math.sin(a);
+      if(Math.abs(H(x,z))>.72)continue;
+      dummy.position.set(x,H(x,z)-.08,z);
+      dummy.scale.set(.24+(i%6)*.13,.18+(i%4)*.09,.28+(i%7)*.11);
+      dummy.rotation.set(.2,i,.13);dummy.updateMatrix();
+      stones.setMatrixAt(m,dummy.matrix);stones.setColorAt(m++,new T.Color(i%2?0x888679:0x676f65));
+    }
+    blooms.count=n;stones.count=m;
+    blooms.receiveShadow=stones.receiveShadow=stones.castShadow=true;
+    scene.add(blooms,stones);
+  }
+  plant();
+}
+const look=new T.Vector3(),desired=new T.Vector3();let cameraReady=false,walkPhase=0;addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);let cv=renderer.domElement;function localPoint(e){let r=document.getElementById('stage').getBoundingClientRect();return matchMedia('(orientation:portrait)').matches?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]}cv.onpointerdown=e=>{drag=localPoint(e);cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag){let p=localPoint(e);yaw-=(p[0]-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(p[1]-drag[1])*.005,-1,1);drag=p}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
 let j=$('joy');function move(e){let r=j.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,portrait=matchMedia('(orientation:portrait)').matches,x=(portrait?dy:dx)/42,y=(portrait?-dx:dy)/42,n=Math.max(1,Math.hypot(x,y));joy=[x/n,-y/n];$('knob').style.transform='translate('+joy[0]*38+'px,'+(-joy[1]*38)+'px)'}j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);move(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))move(e)};j.onpointerup=j.onpointercancel=()=>{joy=[0,0];$('knob').style.transform=''};
 $('light').onclick=()=>{night=!night;sky.material.uniforms.night.value=night?1:0;scene.background.set(night?0x253952:0x9fcbe0);scene.fog.color.copy(scene.background);sun.intensity=night?.25:2.8;hemi.intensity=night?.7:2};$('photo').onclick=()=>{frozen=!frozen;$('photo').textContent=frozen?'继续':'摄影'};$('quality').onclick=()=>{scale=scale===1.5?1:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio,scale));$('quality').textContent=scale===1?'标准':'精细'};let vw=0,vh=0,pr=0;function syncViewport(){let w=Math.max(1,cv.clientWidth),h=Math.max(1,cv.clientHeight),ratio=Math.min(devicePixelRatio,scale);if(w===vw&&h===vh&&ratio===pr)return;vw=w;vh=h;pr=ratio;renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}addEventListener('resize',syncViewport);addEventListener('orientationchange',syncViewport);window.visualViewport?.addEventListener('resize',syncViewport);syncViewport();
 let time=0;let crouching=false,aiming=false,running=false,dodgeLeft=0,throwMode=0,toastUntil=0,locked=null;const counts=[30,15],itemNames=['精灵球','树果'],caught={},observed={},projectiles=[];
 let tracked=null, saveFailed=false;
 const validCount=n=>Number.isSafeInteger(n)&&n>=0;
 const known=o=>Boolean(observed[o.id]||caught[o.id]);
+const studies={};
+for(const o of subjects){o.alert=0;o.focus=0;studies[o.id]=0}
 const saveKey='ecology-research-v1';
 try{
   const save=JSON.parse(localStorage.getItem(saveKey)||'{}');
   for(const o of subjects){
     if(validCount(save.observed?.[o.id])) observed[o.id]=save.observed[o.id];
     if(validCount(save.caught?.[o.id])) caught[o.id]=save.caught[o.id];
+    if(validCount(save.studies?.[o.id])) studies[o.id]=save.studies[o.id]&7;
     if(o.id===save.tracked) tracked=o;
   }
   counts.forEach((_,i)=>{if(validCount(save.counts?.[i])) counts[i]=save.counts[i]});
 }catch{saveFailed=true}
 function persist(){
   try{
-    localStorage.setItem(saveKey,JSON.stringify({caught,observed,counts,tracked:tracked?.id??null}));
+    localStorage.setItem(saveKey,JSON.stringify({caught,observed,counts,studies,tracked:tracked?.id??null}));
     saveFailed=false;
   }catch{saveFailed=true}
 }
@@ -99,13 +265,18 @@ $('dex').onclick=()=>panel('野外调查图鉴',el=>{
   progress.setAttribute('aria-label','已遇见物种');
   el.append(progress);
   if(saveFailed) line(el,'无法读取或保存进度，请检查浏览器存储设置。');
-  if(!previewAllowed) line(el,'自动加载未开启，可导入本地模型。');
-  for(const o of subjects){
+  line(el,'12 米内停步瞄准 2 秒可静观。警觉低于 35% 时潜行捕获可完成第三项。');
+  if(!previewAllowed) line(el,'枝角鹿已就绪，其余物种需加载模型。');
+  for(const o of [...subjects].sort((a,b)=>Number(!!b.model)-Number(!!a.model))){
     const row=document.createElement('div'), info=document.createElement('div');
     const stats=document.createElement('small'), button=document.createElement('button');
     row.className='record';
     info.textContent=(known(o)?o.name:'？？？')+' · '+habitat(o);
     stats.textContent='观察 '+(observed[o.id]||0)+'　捕获 '+(caught[o.id]||0);
+    const tasks=document.createElement('small');
+    tasks.textContent=['静观','投喂','潜捕'].map((name,i)=>(studies[o.id]&(1<<i)?'✓ ':'○ ')+name).join('　');
+    tasks.style.color='#efc982';
+    info.append(tasks);
     button.textContent=tracked===o?'取消追踪':'追踪栖息地';
     button.classList.toggle('selected',tracked===o);
     button.onclick=()=>{
@@ -119,11 +290,43 @@ $('dex').onclick=()=>panel('野外调查图鉴',el=>{
 addEventListener('keydown',e=>{if(e.key==='Escape') closeSheet()});
 addEventListener('blur',()=>{keys={};joy=[0,0];drag=null;$('knob').style.transform=''});
 $('bag').onclick=()=>panel('调查背包',el=>{line(el,'精灵球 × '+counts[0]);line(el,'树果 × '+counts[1]);let b=document.createElement('button');b.textContent='补给（测试版）';b.onclick=()=>{counts[0]=30;counts[1]=15;persist();itemLabel();closeSheet();toast('补给已恢复')};el.append(b)});$('map').onclick=()=>panel('翡翠湖谷 · 区域地图',el=>{for(let t of ['北：西北高岭 / 急冻鸟','西：西部密林 / 妙蛙种子','中：翡翠湖 / 水生精灵','东：暖岩坡 / 火系精灵','南：草甸 / 皮卡丘与伊布','夜间：西部偏远森林'])line(el,t);line(el,'当前位置 '+Math.round(player.x)+', '+Math.round(player.z))});
+
+function note(o,bit){
+  if(studies[o.id]&bit)return;
+  studies[o.id]|=bit;
+  if(!observed[o.id]){observed[o.id]=1;discovered.add(o.id)}
+  persist();
+  toast(o.name+' · '+({1:'静观完成',2:'投喂完成',4:'潜行捕获完成'})[bit]);
+}
+function investigate(o,dist,dt,moving){
+  const fed=o.fedUntil>time;
+  const reach=crouching?3.5:moving&&running?12:moving?8:5;
+  const danger=dist<reach&&!fed;
+  o.alert=T.MathUtils.clamp(o.alert+dt*(danger?(running&&moving?.86:.38)*(1-dist/reach+.24):-.42),0,1);
+  if(o.alert>=1){
+    o.respawnAt=time+20;o.alert=o.focus=0;o.g.visible=false;
+    toast(o.name+' 受惊离开，潜行靠近更安全');return;
+  }
+  const watching=aiming&&locked===o&&!moving&&dist<=12&&o.alert<.65;
+  o.focus=watching?Math.min(2,o.focus+dt):0;
+  if(o.focus===2)note(o,1);
+}
+function targetLabel(o){
+  const state=o.fedUntil>time?'进食 '+Math.ceil(o.fedUntil-time)+'s':'警觉 '+Math.round(o.alert*100)+'%';
+  const focus=studies[o.id]&1?'静观完成':o.alert>=.65?'拉开距离':o.g.position.distanceTo(player)>12?'靠近至 12 m':'静观 '+Math.floor(o.focus*50)+'%';
+  return o.name+'　捕获 '+Math.round(catchChance(o)*100)+'%\n'+state+'  ·  '+focus;
+}
 function catchChance(o){
-  return Math.min(.95,(o.id===150 ? .18 : o.fly ? .40 : .62)+(crouching ? .15 : 0)+(o.fedUntil>time ? .18 : 0));
+  return Math.min(.95,(o.id===150 ? .18 : o.fly ? .40 : .62)+(crouching ? .15 : 0)+(o.fedUntil>time ? .18 : 0)-o.alert*.15);
 }
 const ballMat=new T.MeshStandardMaterial({color:0xe3e4df}),berryMat=new T.MeshStandardMaterial({color:0xa34b76});$('throw').onclick=()=>{if(frozen||!$('sheet').hidden)return;let o=aiming?locked:aimTarget();
 if(o&&projectiles.some(p=>p.o===o)){toast('请等待投掷结果');return}
-if(!o||!available(o)||!o.g.visible||o.g.position.clone().add(new T.Vector3(0,o.size*.45,0)).distanceTo(player)>15){toast('请接近并瞄准野生精灵');return}if(!counts[throwMode]){toast('道具不足，请在背包补给');return}counts[throwMode]--;itemLabel();persist();let kind=throwMode,m=new T.Mesh(sphere,kind?berryMat:ballMat);m.scale.setScalar(.10);m.position.copy(player).add(new T.Vector3(0,1.25,0));scene.add(m);projectiles.push({m,start:m.position.clone(),o,kind,t:0,chance:catchChance(o)});toast(kind?'投出树果':'投出精灵球')};function updateThrows(dt){for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i];p.t+=dt*2.8;let u=Math.min(1,p.t),end=p.o.g.position.clone().add(new T.Vector3(0,p.o.size*.4,0));p.m.position.lerpVectors(p.start,end,u);p.m.position.y+=Math.sin(u*Math.PI)*.7;if(u<1)continue;scene.remove(p.m);projectiles.splice(i,1);let o=p.o;if(!available(o)){counts[p.kind]=Math.min([30,15][p.kind],counts[p.kind]+1);persist();itemLabel();toast('目标已离开，道具已退回');continue}if(p.kind){o.fedUntil=time+12;toast(o.name+' 被树果吸引');continue}if(Math.random()<p.chance){caught[o.id]=(caught[o.id]||0)+1;o.respawnAt=time+45;o.g.visible=false;persist();toast('成功捕获 '+o.name)}else toast(o.name+' 挣脱了精灵球')}}
-$('loading').remove();ecology();let last=performance.now(),avg=16.7,elapsed=0;renderer.setAnimationLoop(now=>{let dt=Math.min(.05,(now-last)/1000);avg=avg*.95+Math.min(100,now-last)*.05;last=now;syncViewport();if(!frozen)time+=dt;let f=(keys.w?1:0)-(keys.s?1:0)+joy[1],r=(keys.d?1:0)-(keys.a?1:0)+joy[0];if(dodgeLeft>0){dodgeLeft-=dt;if(Math.hypot(f,r)<.08)f=1}if(frozen||!$('sheet').hidden){f=0;r=0}let speed=dodgeLeft>0?12:crouching?2:running?7.5:5;let n=Math.max(1,Math.hypot(f,r));let x=T.MathUtils.clamp(player.x+(Math.sin(yaw)*f+Math.cos(yaw)*r)*dt*speed/n,-42,42),z=T.MathUtils.clamp(player.z+(-Math.cos(yaw)*f+Math.sin(yaw)*r)*dt*speed/n,-42,42);if(H(x,z)>.25){player.x=x;player.z=z}player.y=T.MathUtils.lerp(player.y,H(player.x,player.z),Math.min(1,dt*9));hero.position.copy(player);hero.scale.y=T.MathUtils.lerp(hero.scale.y,crouching?.72:dodgeLeft>0?.55:1,Math.min(1,dt*14));let moving=Math.hypot(f,r)>.08;if(moving){let heading=Math.atan2(Math.sin(yaw)*f+Math.cos(yaw)*r,-Math.cos(yaw)*f+Math.sin(yaw)*r);hero.rotation.y+=Math.atan2(Math.sin(heading-hero.rotation.y),Math.cos(heading-hero.rotation.y))*Math.min(1,dt*12);walkPhase+=dt*9}for(let l of limbs){let swing=moving?Math.sin(walkPhase)*.55*l.k:0;l.leg.rotation.x=T.MathUtils.lerp(l.leg.rotation.x,swing,Math.min(1,dt*12));l.arm.rotation.x=T.MathUtils.lerp(l.arm.rotation.x,-swing*.7,Math.min(1,dt*12))}look.set(player.x,player.y+1.18,player.z);desired.set(player.x-Math.sin(yaw)*Math.cos(pitch)*4.8,player.y+1.18-Math.sin(pitch)*4.8+.55,player.z+Math.cos(yaw)*Math.cos(pitch)*4.8);desired.y=Math.max(desired.y,H(desired.x,desired.z)+.65);if(!cameraReady){camera.position.copy(desired);cameraReady=true}else camera.position.lerp(desired,Math.min(1,dt*9));if(aiming){locked=aimTarget();if(locked){look.lerp(locked.g.position.clone().add(new T.Vector3(0,locked.size*.45,0)),.8);$('reticle').textContent='◎ '+locked.name+' · '+Math.round(catchChance(locked)*100)+'%'+(locked.fedUntil>time?' · 树果 '+Math.ceil(locked.fedUntil-time)+'s':'')}else $('reticle').textContent='＋'}camera.lookAt(look);refreshHint();ecologyClock+=dt;if(ecologyClock>.6){ecologyClock=0;ecology()}for(let [i,o] of subjects.entries()){if(!o.model)continue;let radius=o.fly?4:o.habitat==='water'?2.5:1.2,rate=o.fly?.27:o.habitat==='water'?.23:.35,angle=(o.fedUntil>time?Math.floor(time/12)*12:time)*rate+i;let nx=o.x+Math.sin(angle)*radius,nz=o.z+Math.cos(angle)*radius;if(o.habitat!=='land'||H(nx,nz)>.25){o.g.position.x=nx;o.g.position.z=nz}o.g.position.y=o.habitat==='water'?.10:H(o.g.position.x,o.g.position.z)+(o.fly?4+Math.sin(time*.8)*.45:0);o.g.rotation.y=Math.atan2(Math.cos(angle),-Math.sin(angle));let dist=o.g.position.distanceTo(player);o.g.visible=available(o)&&dist<28;if(o.g.visible&&dist<9&&!discovered.has(o.id)){discovered.add(o.id);observed[o.id]=(observed[o.id]||0)+1;persist()}if(!frozen&&o.mixer&&o.g.visible)o.mixer.update(dt)}for(let [i,o] of ripples.children.entries())o.material.opacity=.07+.08*(.5+.5*Math.sin(time*1.3+i));if(!frozen)updateThrows(dt);if(performance.now()>toastUntil)$('toast').hidden=true;sky.position.copy(camera.position);renderer.render(scene,camera);elapsed+=dt;if(elapsed>.5){$('perf').textContent=Math.round(1000/avg)+' FPS · '+cv.width+'×'+cv.height+' · '+renderer.info.render.calls+' draws';elapsed=0}});
+if(!o||!available(o)||!o.g.visible||o.g.position.clone().add(new T.Vector3(0,o.size*.45,0)).distanceTo(player)>15){toast('请接近并瞄准野生精灵');return}if(!counts[throwMode]){toast('道具不足，请在背包补给');return}counts[throwMode]--;itemLabel();persist();let kind=throwMode,m=new T.Mesh(sphere,kind?berryMat:ballMat);m.scale.setScalar(.10);m.position.copy(player).add(new T.Vector3(0,1.25,0));scene.add(m);projectiles.push({m,start:m.position.clone(),o,kind,t:0,silent:crouching&&o.alert<.35,chance:catchChance(o)});toast(kind?'投出树果':'投出精灵球')};function updateThrows(dt){for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i];p.t+=dt*2.8;let u=Math.min(1,p.t),end=p.o.g.position.clone().add(new T.Vector3(0,p.o.size*.4,0));p.m.position.lerpVectors(p.start,end,u);p.m.position.y+=Math.sin(u*Math.PI)*.7;if(u<1)continue;scene.remove(p.m);projectiles.splice(i,1);let o=p.o;if(!available(o)){counts[p.kind]=Math.min([30,15][p.kind],counts[p.kind]+1);persist();itemLabel();toast('目标已离开，道具已退回');continue}if(p.kind){o.alert=0;o.fedUntil=time+12;note(o,2);toast(o.name+' 被树果吸引');continue}if(Math.random()<p.chance){caught[o.id]=(caught[o.id]||0)+1;if(p.silent)note(o,4);o.alert=o.focus=o.fedUntil=0;o.respawnAt=time+45;o.g.visible=false;persist();toast('成功捕获 '+o.name)}else {o.alert=Math.min(.95,o.alert+.32);toast(o.name+' 挣脱了精灵球')}}}
+$('loading').remove();ecology();let last=performance.now(),avg=16.7,elapsed=0;renderer.setAnimationLoop(now=>{let dt=Math.min(.05,(now-last)/1000);avg=avg*.95+Math.min(100,now-last)*.05;last=now;syncViewport();if(frozen||!$('sheet').hidden)dt=0;time+=dt;let f=(keys.w?1:0)-(keys.s?1:0)+joy[1],r=(keys.d?1:0)-(keys.a?1:0)+joy[0];if(dodgeLeft>0){dodgeLeft-=dt;if(Math.hypot(f,r)<.08)f=1}if(frozen||!$('sheet').hidden){f=0;r=0}let speed=dodgeLeft>0?12:crouching?2:running?7.5:5;let n=Math.max(1,Math.hypot(f,r));let x=T.MathUtils.clamp(player.x+(Math.sin(yaw)*f+Math.cos(yaw)*r)*dt*speed/n,-42,42),z=T.MathUtils.clamp(player.z+(-Math.cos(yaw)*f+Math.sin(yaw)*r)*dt*speed/n,-42,42);if(H(x,z)>.25){player.x=x;player.z=z}player.y=T.MathUtils.lerp(player.y,H(player.x,player.z),Math.min(1,dt*9));hero.position.copy(player);hero.scale.y=T.MathUtils.lerp(hero.scale.y,crouching?.72:dodgeLeft>0?.55:1,Math.min(1,dt*14));let moving=Math.hypot(f,r)>.08;if(moving){let heading=Math.atan2(Math.sin(yaw)*f+Math.cos(yaw)*r,-Math.cos(yaw)*f+Math.sin(yaw)*r);hero.rotation.y+=Math.atan2(Math.sin(heading-hero.rotation.y),Math.cos(heading-hero.rotation.y))*Math.min(1,dt*12);walkPhase+=dt*(running?13:crouching?5:9)}torso.rotation.x=T.MathUtils.lerp(torso.rotation.x,crouching?.175:running&&moving?.095:0,Math.min(1,dt*9));
+torso.position.y=.009*Math.sin(time*3)+(moving?.026*Math.abs(Math.sin(walkPhase)):0);
+for(let l of limbs){let swing=moving?Math.sin(walkPhase)*.55*l.k:0;l.leg.rotation.x=T.MathUtils.lerp(l.leg.rotation.x,swing,Math.min(1,dt*12));l.arm.rotation.x=T.MathUtils.lerp(l.arm.rotation.x,projectiles.length&&l.k===1?-2.1:aiming?-.98:-swing*.7,Math.min(1,dt*12))}look.set(player.x,player.y+1.18,player.z);desired.set(player.x-Math.sin(yaw)*Math.cos(pitch)*4.8,player.y+1.18-Math.sin(pitch)*4.8+.55,player.z+Math.cos(yaw)*Math.cos(pitch)*4.8);const offset=aiming?1.37:.72;
+desired.x+=Math.cos(yaw)*offset;desired.z+=Math.sin(yaw)*offset;
+look.x+=Math.cos(yaw)*offset;look.z+=Math.sin(yaw)*offset;
+desired.y=Math.max(desired.y,H(desired.x,desired.z)+.65);if(!cameraReady){camera.position.copy(desired);cameraReady=true}else camera.position.lerp(desired,Math.min(1,dt*9));if(aiming){locked=aimTarget();if(locked){look.lerp(locked.g.position.clone().add(new T.Vector3(0,locked.size*.45,0)),.8);$('reticle').textContent=targetLabel(locked)}else $('reticle').textContent='靠近目标并对准'}camera.lookAt(look);refreshHint();ecologyClock+=dt;if(ecologyClock>.6){ecologyClock=0;ecology()}for(let [i,o] of subjects.entries()){if(!o.model)continue;let radius=o.fly?4:o.habitat==='water'?2.5:1.2,rate=o.fly?.27:o.habitat==='water'?.23:.35,angle=(o.pathTime=(o.pathTime??0)+(o.fedUntil>time?0:dt))*rate+i;let nx=o.x+Math.sin(angle)*radius,nz=o.z+Math.cos(angle)*radius;if(o.habitat!=='land'||H(nx,nz)>.25){o.g.position.x=nx;o.g.position.z=nz}o.g.position.y=o.habitat==='water'?.10:H(o.g.position.x,o.g.position.z)+(o.fly?4+Math.sin(time*.8)*.45:0);o.g.rotation.y=Math.atan2(Math.cos(angle),-Math.sin(angle));let dist=o.g.position.distanceTo(player);o.g.visible=available(o)&&dist<28;if(o.g.visible&&dt>0){investigate(o,dist,dt,moving);o.animate?.()}else if(!o.g.visible){o.focus=o.alert=0}
+if(dt&&o.g.visible&&dist<9&&!discovered.has(o.id)){discovered.add(o.id);observed[o.id]=(observed[o.id]||0)+1;persist()}if(dt&&o.mixer&&o.g.visible)o.mixer.update(dt)}for(let [i,o] of ripples.children.entries())o.material.opacity=.07+.08*(.5+.5*Math.sin(time*1.3+i));if(dt)updateThrows(dt);if(performance.now()>toastUntil)$('toast').hidden=true;sky.position.copy(camera.position);renderer.render(scene,camera);elapsed+=dt;if(elapsed>.5){$('perf').textContent=Math.round(1000/avg)+' FPS · '+cv.width+'×'+cv.height+' · '+renderer.info.render.calls+' draws';elapsed=0}});
 </script></html>
