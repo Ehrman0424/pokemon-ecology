@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>PokeChina · 本地场景</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;-webkit-touch-callout:none}body{margin:0;overflow:hidden;font:14px system-ui;color:#fff8e9;background:#17282f}canvas,#intro,#ui{position:fixed;inset:0;width:100%;height:100dvh;touch-action:none}#intro,#panel{display:grid;place-items:center;background:#12212bc9;z-index:4;text-align:center}#intro section{max-width:330px;padding:24px}h1{font-size:24px;letter-spacing:2px}p{line-height:1.65}button,label{font:600 14px system-ui;color:inherit;border:1px solid #eee2c884;background:#16272dd9;border-radius:7px;min-height:44px;padding:0 14px;touch-action:manipulation}label{display:inline-grid;place-items:center;background:#ffe1a1;color:#132a37;height:50px;min-width:180px}button:active{background:#9e7829}#ui{pointer-events:none;z-index:2;--b:calc(20px + env(safe-area-inset-bottom));--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right));--t:calc(14px + env(safe-area-inset-top))}#ui>*{position:absolute;pointer-events:auto}#zone{left:var(--l);top:var(--t);font:700 19px serif;text-shadow:0 2px 5px #000;background:linear-gradient(90deg,#12242cc9,transparent);padding:6px 18px 6px 10px;border-left:3px solid #ffe5b5}small{display:block;font:12px system-ui;margin-top:3px}nav{right:var(--r);top:var(--t);display:flex;gap:5px}#stick{width:112px;height:112px;bottom:var(--b);left:var(--l);border:1px solid #fffa;border-radius:50%;background:#1526325c;touch-action:none}#pad{margin:34px;background:#ffeecee6;border-radius:50%;width:42px;height:42px;box-shadow:0 3px 8px #0005}#control{bottom:var(--b);right:var(--r);display:grid;gap:8px}#panel{inset:0;padding:12px}article{max-height:85dvh;width:min(90vw,440px);background:#192e36;overflow:auto;touch-action:pan-y;padding:14px;border-radius:12px}article button{margin:4px}#mapbox{position:relative;width:min(75vw,56dvh);margin:auto}img{width:100%;display:block}#pin{position:absolute;width:14px;height:14px;border-radius:50%;border:3px solid white;background:#cb351f;transform:translate(-50%,-50%);pointer-events:none}[hidden]{display:none!important}
+</style>
+<div id="intro"><section><h1>本地场景预览</h1><p id="msg">在“文件”中选择已保存的场景数据包。读取和渲染均在本机进行。</p><label>选择场景数据包<input hidden type="file" id="file"></label><p id="err"></p></section></div>
+<div id="ui" hidden><div id="zone">黑曜原野<small id="who"></small></div><nav><button id="maps">地图</button><button id="list">模型</button></nav>
+<div id="stick"><div id="pad"></div></div><div id="control"><button id="inspect">近看</button><button id="reset">归位</button></div>
+<div id="panel" hidden><article><div id="mapbox"><img id="map"><i id="pin"></i></div><div id="models"></div><p id="tip"></p><button id="close">返回</button></article></div></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+let T;
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+ if(file.size>16000000)throw Error('请选择场景 JSON 文件');
+ $('msg').textContent='正在加载本地场景…';
+ const data=JSON.parse(await file.text());
+ if(data.version!=='field-1')throw Error('场景文件不匹配');
+ T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+ await start(data);
+ $('intro').hidden=true;$('ui').hidden=false;
+ }catch(ex){$('msg').textContent='载入失败，请检查 Safari 网络和 WebGL 支持';$('err').textContent=ex.message;e.target.value=''}
+};
+async function start(data){
+ let previous="";const scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.03,1050),renderer=new T.WebGLRenderer({antialias:true});
+ const cv=renderer.domElement;document.body.append(cv);
+ function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(cv.clientWidth,cv.clientHeight,false);cam.aspect=cv.clientWidth/cv.clientHeight;cam.updateProjectionMatrix()}
+ resize();addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
+ scene.background=new T.Color(0xb6d5e6);scene.fog=new T.FogExp2(0xcbdadd,.0054);
+ const sun=new T.DirectionalLight(0xfff1d1,2.7);sun.position.set(-4,8,4);scene.add(sun,new T.HemisphereLight(0xf9fcff,0xffedcf,2.55));
+ const bin=(s,Type)=>new Type(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+ const ht=bin(data.height,Uint16Array),cl=T.MathUtils.clamp;
+ function H(x,z){x=cl(x,0,1023.99);z=cl(z,0,1023.99);let i=Math.floor(z)*1025+Math.floor(x),u=x%1,v=z%1;return ((ht[i]*(1-u)+ht[i+1]*u)*(1-v)+(ht[i+1025]*(1-u)+ht[i+1026]*u)*v)*121.61/65535+.026}
+ function tex(url,repeat=1){
+  if(!/^data:image\/png;base64,/.test(url))throw Error('贴图格式错误');
+  const t=new T.TextureLoader().load(url,()=>{previous=""});t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.repeat.set(repeat,repeat);return t
+ }
+ function material([url,[su,sv,ou,ov]]){
+  const map=tex(url);map.flipY=true;map.repeat.set(su,1);map.offset.set(ou,ov);map.wrapS=su>1?T.MirroredRepeatWrapping:T.RepeatWrapping;map.wrapT=T.RepeatWrapping;return map
+ }
+ function model(src){
+  const group=new T.Group(),mats=Object.fromEntries(Object.entries(src.tex).map(([k,v])=>[k,new T.MeshLambertMaterial({map:material(v),side:T.DoubleSide,alphaTest:.45})]));
+  for(const m of src.mesh){
+   const g=new T.BufferGeometry();
+   for(const [a,k,n] of [['position','pos',3],['normal','norm',3],['uv','uv',2]])g.setAttribute(a,new T.BufferAttribute(bin(m[k],Float32Array),n));
+   g.setIndex(new T.BufferAttribute(bin(m.idx,Uint16Array),1));
+   m.groups.forEach(([start,count],i)=>g.addGroup(start,count,i));
+   group.add(new T.Mesh(g,m.groups.map(v=>mats[v[2]])))
+  }
+  return group
+ }
+ const geo=new T.PlaneGeometry(1024,1024,256,256);geo.rotateX(-Math.PI/2);geo.translate(512,0,512);
+ const pos=geo.attributes.position;
+ for(let i=0;i<pos.count;i++){pos.setY(i,H(pos.getX(i),pos.getZ(i)));geo.attributes.uv.setY(i,pos.getZ(i)/1024)}
+ geo.computeVertexNormals();
+ const ground=new T.MeshLambertMaterial({map:tex(data.grass,280)});
+ ground.onBeforeCompile=s=>{
+  s.uniforms.rock={value:tex(data.rock)};s.uniforms.mixmap={value:tex(data.splat)};s.uniforms.mixmap.value.colorSpace=T.NoColorSpace;
+  s.fragmentShader='uniform sampler2D rock,mixmap;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 mask=texture2D(mixmap,vMapUv/280.);diffuseColor*=mix(texture2D(map,vMapUv),texture2D(rock,vMapUv),clamp(mask.r+mask.g,0.,1.));')
+ };
+ function groundLevel(x,z){
+ const a=Math.floor(x/4)*4,b=Math.floor(z/4)*4,u=(x-a)/4,v=(z-b)/4;
+ return u+v<1?H(a,b)*(1-u-v)+H(a+4,b)*u+H(a,b+4)*v:H(a+4,b+4)*(u+v-1)+H(a+4,b)*(1-v)+H(a,b+4)*(1-u)
+ }
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ sun.castShadow=true;scene.add(sun.target);Object.assign(sun.shadow.camera,{left:-6,right:6,bottom:-6,top:6,near:.1,far:50});sun.shadow.normalBias=.008;sun.shadow.bias=-.0002;
+ const land=new T.Mesh(geo,ground);land.receiveShadow=true;scene.add(land);
+ const water=new T.Mesh(new T.PlaneGeometry(1024,1024),new T.MeshBasicMaterial({color:0x619baf}));water.rotation.x=-Math.PI/2;water.position.set(512,26,512);scene.add(water);
+ const tree=model(data.tree),forest=[];
+ for(const part of tree.children){
+  const inst=new T.InstancedMesh(part.geometry,part.material,240);
+  inst.frustumCulled=false;forest.push(inst);scene.add(inst)
+ }
+ let fx=-500,fz=-500;
+ function updateTrees(x,z){
+  if(Math.hypot(fx-x,fz-z)<10)return;
+  fx=x;fz=z;
+  const sites=data.instances.map(([a,b,c])=>[a,b,c,Math.hypot(a-x,c-z)]).filter(v=>v[3]<135).sort((a,b)=>a[3]-b[3]).slice(0,240);
+  for(const inst of forest){
+   inst.count=sites.length;
+   sites.forEach(([a,b,c],i)=>inst.setMatrixAt(i,new T.Matrix4().makeRotationY(a).setPosition(a,b-.2,c)));
+   inst.instanceMatrix.needsUpdate=true;
+  }
+ }
+ let actor,x=670,z=900,yaw=0,elev=.21,zoom=3.1,dx=0,dy=0,near=false;
+ const cache={},names=Object.keys(data.models);
+ function choose(name){
+  if(actor)scene.remove(actor);
+  actor=cache[name]??=model(data.models[name]);actor.position.set(0,0,0);actor.rotation.set(0,0,0);actor.scale.setScalar(1);
+  const bounds=new T.Box3().setFromObject(actor);
+  const scale=1/(bounds.max.y-bounds.min.y);actor.scale.setScalar(scale);actor.userData.base=-bounds.min.y*scale;
+  actor.children.forEach(m=>m.castShadow=true);scene.add(actor);$('who').textContent=name;$('panel').hidden=true;
+ }
+ choose(names[0]);
+ for(const n of names){let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(n);$('models').append(b)}
+ if(!data.map.startsWith('data:image/png;base64,'))throw Error('地图格式错误');
+ $('map').src=data.map;
+ function panel(map){
+  reset();$('panel').hidden=false;$('mapbox').hidden=!map;$('models').hidden=map;
+  $('pin').style.left=x/10.24+'%';$('pin').style.top=z/10.24+'%';
+  $('tip').textContent=map?'轻点地图前往陆地位置':'选择模型 · 拖动场景旋转视角';
+ }
+ $('maps').onclick=()=>panel(true);$('list').onclick=()=>panel(false);$('close').onclick=()=>$('panel').hidden=true;
+ $('map').onclick=e=>{let r=e.target.getBoundingClientRect(),a=(e.clientX-r.left)/r.width*1024,b=(e.clientY-r.top)/r.height*1024;if(H(a,b)<27){$('tip').textContent='请在陆地上选点';return}x=a;z=b;$('panel').hidden=true};
+ $('inspect').onclick=()=>{near=!near;zoom=near?2.65:3.1;$('inspect').textContent=near?'远看':'近看'};
+ $('reset').onclick=()=>{x=670;z=900;yaw=0;elev=.21;actor.rotation.y=0};
+ const j=$('stick');let stick=null,drag=null;
+ function reset(){dx=dy=0;stick=drag=null;$('pad').style.transform=''}
+ function move(e){let r=j.getBoundingClientRect(),a=e.clientX-r.left-56,b=e.clientY-r.top-56,k=Math.max(34,Math.hypot(a,b));dx=a/k;dy=b/k;$('pad').style.transform='translate('+dx*34+'px,'+dy*34+'px)'}
+ j.onpointerdown=e=>{if(stick!==null)return;stick=e.pointerId;j.setPointerCapture(stick);move(e)};
+ j.onpointermove=e=>{if(stick===e.pointerId)move(e)};
+ j.onlostpointercapture=j.onpointercancel=j.onpointerup=e=>{if(e.pointerId===stick){dx=dy=0;stick=null;$('pad').style.transform=''}};
+ cv.onpointerdown=e=>{if(drag)return;drag=e;cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(drag?.pointerId!==e.pointerId)return;yaw-=(e.clientX-drag.clientX)*.008;elev=cl(elev+(e.clientY-drag.clientY)*.006,-.2,1.35);drag=e};
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(drag?.pointerId===e.pointerId)drag=null};
+ addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);addEventListener('resize',reset);
+ let last=0;
+ renderer.setAnimationLoop(now=>{
+  if(now-last<32||!$('panel').hidden)return;
+  const dt=Math.min(.08,(now-last)/1000);last=now;
+  const sn=Math.sin(yaw),cs=Math.cos(yaw);
+  if(dx||dy){
+   let vx=dx*cs+dy*sn,vz=dy*cs-dx*sn;
+   const a=cl(x+vx*dt*7,1,1023),b=cl(z+vz*dt*7,1,1023);
+   if(H(a,b)>26.3){x=a;z=b}
+   actor.rotation.y=Math.atan2(vx,vz)
+  }
+  const stamp=[x,z,yaw,elev,zoom,actor.id,actor.rotation.y,cv.width,cv.height].join('/');
+  if(stamp===previous)return;
+  previous=stamp;
+  updateTrees(x,z);const h=groundLevel(x,z);sun.position.set(x-5,h+12,z+5);sun.target.position.set(x,h,z);actor.position.set(x,h+actor.userData.base,z);
+  cam.position.set(x+sn*zoom*Math.cos(elev),h+.56+zoom*Math.sin(elev),z+cs*zoom*Math.cos(elev));
+  cam.position.y=Math.max(cam.position.y,groundLevel(cam.position.x,cam.position.z)+.22);
+  cam.lookAt(x,h+.52,z);renderer.render(scene,cam)
+ });
+}
+</script></html>
