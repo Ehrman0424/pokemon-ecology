@@ -20,7 +20,7 @@ button:active,#models .selected,#resume{background:#ffde97;color:#1a3133}
 #slots button:disabled{opacity:.48}#slots{margin-top:8px}
 @media(orientation:landscape){#mapbox{width: min(62vw,48dvh)}#slots button{margin:0 2px}#tip{margin:5px 0}}
 </style>
-<div id="intro"><section><h1>本地场景 · 1.1</h1><p id="msg">在“文件”中选择已保存的场景数据包。读取和渲染均在本机进行。</p><button id="resume" hidden>继续上次探索</button><label>选择场景数据包<input hidden type="file" id="file"></label><label id="option"><input type="checkbox" id="save">在此浏览器记住数据包</label><button id="forget" hidden>清除本机记录</button><p id="err"></p></section></div>
+<div id="intro"><section><h1>本地场景 · 1.2</h1><p id="msg">选择 Motion.json 启用原始动作，旧版 Field.json 仅支持静态模型。读取和渲染均在本机进行。</p><button id="resume" hidden>继续上次探索</button><label>选择场景数据包<input hidden type="file" id="file"></label><label id="option"><input type="checkbox" id="save">在此浏览器记住数据包</label><button id="forget" hidden>清除本机记录</button><p id="err"></p></section></div>
 <div id="ui" hidden><div id="zone">黑曜原野<small id="who"></small></div><nav><button id="maps">地图</button><button id="list">模型</button></nav>
 <div id="stick"><div id="pad"></div></div><span id="help">双指缩放 · 拖动转向 · 轻点画面退出净屏</span><div id="control"><button id="clean">净屏</button><button id="run">慢走</button><button id="inspect">近看</button><button id="reset">归位</button></div>
 <div id="panel" hidden><article><div id="mapbox"><img id="map"><i id="pin"></i><i id="star" hidden>★</i></div><div id="models"></div><div id="slots" hidden><button id="mark">收藏当前位置</button><button id="returnSpot" disabled>回到收藏点</button></div><p id="tip"></p><button id="close">返回</button></article></div></div>
@@ -85,12 +85,49 @@ async function start(data,resume){
  }
  function model(src){
   const group=new T.Group(),mats=Object.fromEntries(Object.entries(src.tex).map(([k,v])=>[k,new T.MeshLambertMaterial({map:material(v),side:T.DoubleSide,alphaTest:.45})]));
+  let skeleton;
+  if(src.bones){
+   const rig=new T.Group(),skin=[],bones=src.bones.map(()=>new T.Bone());
+   group.add(rig);
+   src.bones.forEach(([parent,id,s,r,p],i)=>{
+    const b=bones[i];
+    b.scale.fromArray(s);b.rotation.set(...r,'ZYX');b.position.fromArray(p);
+    (bones[parent]||rig).add(b);
+    if(id>=0)skin[id]=b;
+   });
+   rig.updateMatrixWorld(true);
+   skeleton=new T.Skeleton(skin);
+   const mixer=new T.AnimationMixer(rig);
+   const actions=src.clips.map(([frames,fps,tracks],i)=>{
+    const keys=tracks.map(([j,k,t,v])=>{
+     const Track=k===3?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
+     return new Track(bones[j].uuid+({1:'.scale',3:'.quaternion',5:'.position'})[k],t.map(x=>x/fps),bin(v,Float32Array))
+    });
+    return mixer.clipAction(new T.AnimationClip(String(i),frames/fps,keys))
+   });
+   let current;
+   group.userData.animate=(index,dt)=>{
+    const next=actions[index];
+    if(next!==current){
+     next.reset().play();
+     if(current)next.crossFadeFrom(current,.16,false);
+     current=next
+    }
+    mixer.update(dt)
+   }
+  }
   for(const m of src.mesh){
    const g=new T.BufferGeometry();
    for(const [a,k,n] of [['position','pos',3],['normal','norm',3],['uv','uv',2]])g.setAttribute(a,new T.BufferAttribute(bin(m[k],Float32Array),n));
    g.setIndex(new T.BufferAttribute(bin(m.idx,Uint16Array),1));
    m.groups.forEach(([start,count],i)=>g.addGroup(start,count,i));
-   group.add(new T.Mesh(g,m.groups.map(v=>mats[v[2]])))
+   const materials=m.groups.map(v=>mats[v[2]]);
+   if(!skeleton){group.add(new T.Mesh(g,materials));continue}
+   g.setAttribute('skinIndex',new T.BufferAttribute(bin(m.j,Uint8Array),4));
+   g.setAttribute('skinWeight',new T.BufferAttribute(bin(m.w,Uint16Array),4,true));
+   const mesh=new T.SkinnedMesh(g,materials);
+   mesh.normalizeSkinWeights();mesh.bind(skeleton);mesh.frustumCulled=false;
+   group.children[0].add(mesh)
   }
   return group
  }
@@ -157,9 +194,9 @@ async function start(data,resume){
  function choose(name){
   if(actor)scene.remove(actor);
   actor=cache[name]??=model(data.models[name]);actor.position.set(0,0,0);actor.rotation.set(0,0,0);actor.scale.setScalar(1);
-  const bounds=new T.Box3().setFromObject(actor);
+  const bounds=actor.userData.bounds??=new T.Box3().setFromObject(actor);
   const scale=1/(bounds.max.y-bounds.min.y);actor.scale.setScalar(scale);actor.userData.base=-bounds.min.y*scale;
-  actor.children.forEach(m=>m.castShadow=true);scene.add(actor);$('who').textContent=name;$('panel').hidden=true;
+  actor.traverse(m=>m.castShadow=true);scene.add(actor);$('who').textContent=name;$('panel').hidden=true;
  }
  let saved=null;
  if(resume)try{saved=JSON.parse(localStorage.getItem(key))}catch{}
@@ -232,8 +269,9 @@ async function start(data,resume){
    const turn=Math.atan2(vx,vz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*14)
   }
   const stamp=[x,z,yaw,elev,zoom,actor.id,actor.rotation.y,cv.width,cv.height].join('/');
-  if(stamp===previous)return;
-  previous=stamp;saveSoon();
+  if(actor.userData.animate)actor.userData.animate(dx||dy?(speed===4?1:2):0,dt);
+  else if(stamp===previous)return;
+  if(previous!==stamp){previous=stamp;saveSoon()}
   terrain(x,z);updateTrees(x,z);const h=groundLevel(x,z);sun.position.set(x-5,h+12,z+5);sun.target.position.set(x,h,z);actor.position.set(x,h+actor.userData.base,z);
   cam.position.set(x+sn*zoom*Math.cos(elev),h+.56+zoom*Math.sin(elev),z+cs*zoom*Math.cos(elev));
   for(let i=1;i<=12;i++){
@@ -245,3 +283,4 @@ async function start(data,resume){
  });
 }
 </script></html>
+
