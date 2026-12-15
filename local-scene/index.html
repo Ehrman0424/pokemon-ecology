@@ -1,30 +1,75 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>PokeChina · 本地场景</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;-webkit-touch-callout:none}body{margin:0;overflow:hidden;font:14px system-ui;color:#fff8e9;background:#17282f}canvas,#intro,#ui{position:fixed;inset:0;width:100%;height:100dvh;touch-action:none}#intro,#panel{display:grid;place-items:center;background:#12212bc9;z-index:4;text-align:center}#intro section{max-width:330px;padding:24px}h1{font-size:24px;letter-spacing:2px}p{line-height:1.65}button,label{font:600 14px system-ui;color:inherit;border:1px solid #eee2c884;background:#16272dd9;border-radius:7px;min-height:44px;padding:0 14px;touch-action:manipulation}label{display:inline-grid;place-items:center;background:#ffe1a1;color:#132a37;height:50px;min-width:180px}button:active{background:#9e7829}#ui{pointer-events:none;z-index:2;--b:calc(20px + env(safe-area-inset-bottom));--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right));--t:calc(14px + env(safe-area-inset-top))}#ui>*{position:absolute;pointer-events:auto}#zone{left:var(--l);top:var(--t);font:700 19px serif;text-shadow:0 2px 5px #000;background:linear-gradient(90deg,#12242cc9,transparent);padding:6px 18px 6px 10px;border-left:3px solid #ffe5b5}small{display:block;font:12px system-ui;margin-top:3px}nav{right:var(--r);top:var(--t);display:flex;gap:5px}#stick{width:112px;height:112px;bottom:var(--b);left:var(--l);border:1px solid #fffa;border-radius:50%;background:#1526325c;touch-action:none}#pad{margin:34px;background:#ffeecee6;border-radius:50%;width:42px;height:42px;box-shadow:0 3px 8px #0005}#control{bottom:var(--b);right:var(--r);display:grid;gap:8px}#panel{inset:0;padding:12px}article{max-height:85dvh;width:min(90vw,440px);background:#192e36;overflow:auto;touch-action:pan-y;padding:14px;border-radius:12px}article button{margin:4px}#mapbox{position:relative;width:min(75vw,56dvh);margin:auto}img{width:100%;display:block}#pin{position:absolute;width:14px;height:14px;border-radius:50%;border:3px solid white;background:#cb351f;transform:translate(-50%,-50%);pointer-events:none}[hidden]{display:none!important}
+button{border-radius:15px;-webkit-tap-highlight-color:transparent}
+button:active,#models .selected,#resume{background:#ffde97;color:#1a3133}
+#models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#models button{min-height:52px;text-align:left;font-size:15px}
+#models button:before{content:attr(data-n);margin-right:10px;font-size:11px;opacity:.68}
+#models button.selected:after{content:'✓';float:right}
+#models[hidden]{display:none}
+#control{grid-template-columns:repeat(2,auto)}
+#ui #help{bottom:calc(var(--b) + 128px);left:50%;transform:translateX(-50%);pointer-events:none;background:#142d32bf;padding:6px 12px;border-radius:22px;white-space:nowrap;font-size:12px}
+#ui.clean>*{display:none}
+#zone{font:600 17px system-ui}article{border:1px solid #ffeac357;box-shadow:0 12px 60px #08101970}
+#resume,#forget{display:block;margin:10px auto}#option{display:flex;margin:18px auto;align-items:center;gap:6px;justify-content:center;background:none;border:0;color:#fff;min-height:24px;font-size:13px}
+#save{width:18px;height:18px;accent-color:#ffde97}
+#mapbox{width:min(78vw,55dvh)}#pin{box-shadow:0 0 0 4px #1238}
+@media(orientation:landscape){#ui #help{bottom:var(--b);max-width:34%;white-space:normal;text-align:center}}
+#star{position:absolute;transform:translate(-50%,-50%);color:#ffe28c;text-shadow:0 1px 4px #000,0 0 3px #000;pointer-events:none;font-size:22px}
+#slots button:disabled{opacity:.48}#slots{margin-top:8px}
+@media(orientation:landscape){#mapbox{width: min(62vw,48dvh)}#slots button{margin:0 2px}#tip{margin:5px 0}}
 </style>
-<div id="intro"><section><h1>本地场景预览</h1><p id="msg">在“文件”中选择已保存的场景数据包。读取和渲染均在本机进行。</p><label>选择场景数据包<input hidden type="file" id="file"></label><p id="err"></p></section></div>
+<div id="intro"><section><h1>本地场景 · 1.1</h1><p id="msg">在“文件”中选择已保存的场景数据包。读取和渲染均在本机进行。</p><button id="resume" hidden>继续上次探索</button><label>选择场景数据包<input hidden type="file" id="file"></label><label id="option"><input type="checkbox" id="save">在此浏览器记住数据包</label><button id="forget" hidden>清除本机记录</button><p id="err"></p></section></div>
 <div id="ui" hidden><div id="zone">黑曜原野<small id="who"></small></div><nav><button id="maps">地图</button><button id="list">模型</button></nav>
-<div id="stick"><div id="pad"></div></div><div id="control"><button id="inspect">近看</button><button id="reset">归位</button></div>
-<div id="panel" hidden><article><div id="mapbox"><img id="map"><i id="pin"></i></div><div id="models"></div><p id="tip"></p><button id="close">返回</button></article></div></div>
+<div id="stick"><div id="pad"></div></div><span id="help">双指缩放 · 拖动转向 · 轻点画面退出净屏</span><div id="control"><button id="clean">净屏</button><button id="run">慢走</button><button id="inspect">近看</button><button id="reset">归位</button></div>
+<div id="panel" hidden><article><div id="mapbox"><img id="map"><i id="pin"></i><i id="star" hidden>★</i></div><div id="models"></div><div id="slots" hidden><button id="mark">收藏当前位置</button><button id="returnSpot" disabled>回到收藏点</button></div><p id="tip"></p><button id="close">返回</button></article></div></div>
 <script type="module">
 const $=id=>document.getElementById(id);
-let T;
-$('file').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
+let T,running=false,remember=false;
+const key='field-view-1';
+async function storage(op,value){
+ const db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open(key,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('scene');
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
+ });
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('scene',op==='get'?'readonly':'readwrite'),os=tx.objectStore('scene');
+  const req=op==='put'?os.put(value,'file'):os[op]('file');
+  tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error)
+ })}finally{db.close()}
+}
+storage('get').then(blob=>{
+ if(!blob||running)return;
+ $('resume').hidden=$('forget').hidden=false;$('save').checked=true;
+ $('resume').onclick=()=>openScene(blob,true);
+}).catch(()=>{$('option').hidden=true});
+$('forget').onclick=async()=>{
+ try{await storage('delete');localStorage.removeItem(key);location.reload()}catch{$('err').textContent='清除失败，请检查 Safari 网站数据'}
+};
+$('file').onchange=e=>openScene(e.target.files[0],false);
+async function openScene(file,resume){
+ if(!file||running)return;running=true;
  try{
  if(file.size>16000000)throw Error('请选择场景 JSON 文件');
  $('msg').textContent='正在加载本地场景…';
  const data=JSON.parse(await file.text());
  if(data.version!=='field-1')throw Error('场景文件不匹配');
  T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
- await start(data);
+ remember=resume||$('save').checked;
+ if(!resume&&remember){
+  try{await storage('put',new Blob([JSON.stringify(data)],{type:'application/json'}));localStorage.removeItem(key)}
+  catch{remember=false;$('help').textContent='设备存储不可用，本次不会保存'}
+ }
+ await start(data,resume);setTimeout(()=>$('help').hidden=true,6500);
  $('intro').hidden=true;$('ui').hidden=false;
- }catch(ex){$('msg').textContent='载入失败，请检查 Safari 网络和 WebGL 支持';$('err').textContent=ex.message;e.target.value=''}
+ }catch(ex){$('msg').textContent='载入失败，请检查 Safari 网络和 WebGL 支持';$('err').textContent=ex.message;$('file').value='';running=false}
 };
-async function start(data){
+async function start(data,resume){
  let previous="";const scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.03,1050),renderer=new T.WebGLRenderer({antialias:true});
  const cv=renderer.domElement;document.body.append(cv);
- function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(cv.clientWidth,cv.clientHeight,false);cam.aspect=cv.clientWidth/cv.clientHeight;cam.updateProjectionMatrix()}
+ function resize(){previous="";renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(cv.clientWidth,cv.clientHeight,false);cam.aspect=cv.clientWidth/cv.clientHeight;cam.updateProjectionMatrix()}
  resize();addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
  scene.background=new T.Color(0xb6d5e6);scene.fog=new T.FogExp2(0xcbdadd,.0054);
  const sun=new T.DirectionalLight(0xfff1d1,2.7);sun.position.set(-4,8,4);scene.add(sun,new T.HemisphereLight(0xf9fcff,0xffedcf,2.55));
@@ -49,18 +94,36 @@ async function start(data){
   }
   return group
  }
- const geo=new T.PlaneGeometry(1024,1024,256,256);geo.rotateX(-Math.PI/2);geo.translate(512,0,512);
+ // Reuse the same buffers, with unit grid spacing near the viewer.
+ const geo=new T.PlaneGeometry(1024,1024,256,256);geo.rotateX(-Math.PI/2);
  const pos=geo.attributes.position;
- for(let i=0;i<pos.count;i++){pos.setY(i,H(pos.getX(i),pos.getZ(i)));geo.attributes.uv.setY(i,pos.getZ(i)/1024)}
- geo.computeVertexNormals();
+ let tileX=-100,tileZ=-100;
+ function axis(mid){
+  const points=[];
+  for(let k=-128;k<=128;k++){
+   let a=Math.abs(k),dist=a<=48?a:a<=88?48+(a-48)*2:128+(a-88)*8;
+   points.push(cl(mid+Math.sign(k)*dist,0,1024))
+  }
+  return points
+ }
+ function terrain(x,z){
+  if(Math.abs(x-tileX)<24&&Math.abs(z-tileZ)<24)return;
+  tileX=Math.round(x/16)*16;tileZ=Math.round(z/16)*16;
+  const xs=axis(tileX),zs=axis(tileZ);
+  for(let i=0;i<pos.count;i++){
+   const a=xs[i%257],b=zs[Math.floor(i/257)];
+   pos.setXYZ(i,a,H(a,b),b);geo.attributes.uv.setXY(i,a/1024,b/1024)
+  }
+  pos.needsUpdate=geo.attributes.uv.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
+ }
  const ground=new T.MeshLambertMaterial({map:tex(data.grass,280)});
  ground.onBeforeCompile=s=>{
   s.uniforms.rock={value:tex(data.rock)};s.uniforms.mixmap={value:tex(data.splat)};s.uniforms.mixmap.value.colorSpace=T.NoColorSpace;
   s.fragmentShader='uniform sampler2D rock,mixmap;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 mask=texture2D(mixmap,vMapUv/280.);diffuseColor*=mix(texture2D(map,vMapUv),texture2D(rock,vMapUv),clamp(mask.r+mask.g,0.,1.));')
  };
  function groundLevel(x,z){
- const a=Math.floor(x/4)*4,b=Math.floor(z/4)*4,u=(x-a)/4,v=(z-b)/4;
- return u+v<1?H(a,b)*(1-u-v)+H(a+4,b)*u+H(a,b+4)*v:H(a+4,b+4)*(u+v-1)+H(a+4,b)*(1-v)+H(a,b+4)*(1-u)
+ const a=Math.floor(x),b=Math.floor(z),u=x-a,v=z-b;
+ return u+v<1?H(a,b)*(1-u-v)+H(a+1,b)*u+H(a,b+1)*v:H(a+1,b+1)*(u+v-1)+H(a+1,b)*(1-v)+H(a,b+1)*(1-u)
  }
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  sun.castShadow=true;scene.add(sun.target);Object.assign(sun.shadow.camera,{left:-6,right:6,bottom:-6,top:6,near:.1,far:50});sun.shadow.normalBias=.008;sun.shadow.bias=-.0002;
@@ -78,12 +141,19 @@ async function start(data){
   const sites=data.instances.map(([a,b,c])=>[a,b,c,Math.hypot(a-x,c-z)]).filter(v=>v[3]<135).sort((a,b)=>a[3]-b[3]).slice(0,240);
   for(const inst of forest){
    inst.count=sites.length;
-   sites.forEach(([a,b,c],i)=>inst.setMatrixAt(i,new T.Matrix4().makeRotationY(a).setPosition(a,b-.2,c)));
+   sites.forEach(([a,b,c],i)=>inst.setMatrixAt(i,new T.Matrix4().makeRotationY(a).setPosition(a,H(a,c)-.1,c)));
    inst.instanceMatrix.needsUpdate=true;
   }
  }
  let actor,x=670,z=900,yaw=0,elev=.21,zoom=3.1,dx=0,dy=0,near=false;
- const cache={},names=Object.keys(data.models);
+ let speed=4,saveTimer,spot=null;
+ function persist(){
+  if(!remember)return;
+  try{localStorage.setItem(key,JSON.stringify({name:$('who').textContent,x,z,yaw,elev,zoom,heading:actor.rotation.y,spot}))}catch{}
+ }
+ function saveSoon(){if(remember){clearTimeout(saveTimer);saveTimer=setTimeout(persist,450)}}
+ addEventListener('pagehide',persist);
+ const cache=Object.create(null),names=Object.keys(data.models);
  function choose(name){
   if(actor)scene.remove(actor);
   actor=cache[name]??=model(data.models[name]);actor.position.set(0,0,0);actor.rotation.set(0,0,0);actor.scale.setScalar(1);
@@ -91,28 +161,64 @@ async function start(data){
   const scale=1/(bounds.max.y-bounds.min.y);actor.scale.setScalar(scale);actor.userData.base=-bounds.min.y*scale;
   actor.children.forEach(m=>m.castShadow=true);scene.add(actor);$('who').textContent=name;$('panel').hidden=true;
  }
- choose(names[0]);
- for(const n of names){let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(n);$('models').append(b)}
+ let saved=null;
+ if(resume)try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ if(saved?.spot&&[saved.spot.x,saved.spot.z,saved.spot.yaw].every(Number.isFinite))spot=saved.spot;
+ choose(names.includes(saved?.name)?saved.name:names[0]);
+ if(saved&&[saved.x,saved.z,saved.yaw,saved.elev,saved.zoom,saved.heading].every(Number.isFinite)){
+   x=cl(saved.x,1,1023);z=cl(saved.z,1,1023);yaw=saved.yaw;elev=saved.elev;zoom=saved.zoom;actor.rotation.y=saved.heading;
+ }
+ $('clean').onclick=()=>{reset();$('ui').classList.add('clean')};
+ $('run').onclick=()=>{speed=speed===4?10:4;$('run').textContent=speed===4?'慢走':'快走'};
+ 
+ for(const n of names){let b=document.createElement('button');b.dataset.n=String(names.indexOf(n)+1).padStart(2,'0');b.textContent=n;b.onclick=()=>choose(n);$('models').append(b)}
  if(!data.map.startsWith('data:image/png;base64,'))throw Error('地图格式错误');
  $('map').src=data.map;
+ function showMarker(){
+  $('returnSpot').disabled=!spot;$('star').hidden=!spot;
+  if(spot){$('star').style.left=spot.x/10.24+'%';$('star').style.top=spot.z/10.24+'%'}
+ }
+ $('mark').onclick=()=>{
+  spot={x,z,yaw};showMarker();persist();
+  $('tip').textContent=remember?'已收藏，可随时返回':'已收藏，本次访问有效'
+ };
+ $('returnSpot').onclick=()=>{
+  if(!spot)return;
+  x=spot.x;z=spot.z;yaw=spot.yaw;previous='';$('panel').hidden=true
+ };
  function panel(map){
-  reset();$('panel').hidden=false;$('mapbox').hidden=!map;$('models').hidden=map;
+  $('slots').hidden=!map;showMarker();
+  reset();for(const b of $('models').children)b.classList.toggle('selected',b.textContent===$('who').textContent);$('panel').hidden=false;$('mapbox').hidden=!map;$('models').hidden=map;
   $('pin').style.left=x/10.24+'%';$('pin').style.top=z/10.24+'%';
-  $('tip').textContent=map?'轻点地图前往陆地位置':'选择模型 · 拖动场景旋转视角';
+  $('tip').textContent=map?'红点是当前位置 · 点陆地传送':'选择模型 · 拖动场景旋转视角';
  }
  $('maps').onclick=()=>panel(true);$('list').onclick=()=>panel(false);$('close').onclick=()=>$('panel').hidden=true;
- $('map').onclick=e=>{let r=e.target.getBoundingClientRect(),a=(e.clientX-r.left)/r.width*1024,b=(e.clientY-r.top)/r.height*1024;if(H(a,b)<27){$('tip').textContent='请在陆地上选点';return}x=a;z=b;$('panel').hidden=true};
- $('inspect').onclick=()=>{near=!near;zoom=near?2.65:3.1;$('inspect').textContent=near?'远看':'近看'};
- $('reset').onclick=()=>{x=670;z=900;yaw=0;elev=.21;actor.rotation.y=0};
- const j=$('stick');let stick=null,drag=null;
- function reset(){dx=dy=0;stick=drag=null;$('pad').style.transform=''}
+ $('map').onclick=e=>{let r=e.target.getBoundingClientRect(),a=(e.clientX-r.left)/r.width*1024,b=(e.clientY-r.top)/r.height*1024;if(H(a,b)<27){$('tip').textContent='请在陆地上选点';return}x=cl(a,1,1023);z=cl(b,1,1023);$('panel').hidden=true};
+ $('inspect').onclick=()=>{near=!near;zoom=near?2.6:5.5;$('inspect').textContent=near?'远看':'近看'};
+ $('reset').onclick=()=>{x=670;z=900;yaw=0;zoom=3.1;near=false;$('inspect').textContent='近看';elev=.21;actor.rotation.y=0};
+ const j=$('stick');let stick=null;const fingers=new Map();
+ function reset(){dx=dy=0;stick=null;fingers.clear();$('pad').style.transform=''}
  function move(e){let r=j.getBoundingClientRect(),a=e.clientX-r.left-56,b=e.clientY-r.top-56,k=Math.max(34,Math.hypot(a,b));dx=a/k;dy=b/k;$('pad').style.transform='translate('+dx*34+'px,'+dy*34+'px)'}
  j.onpointerdown=e=>{if(stick!==null)return;stick=e.pointerId;j.setPointerCapture(stick);move(e)};
  j.onpointermove=e=>{if(stick===e.pointerId)move(e)};
  j.onlostpointercapture=j.onpointercancel=j.onpointerup=e=>{if(e.pointerId===stick){dx=dy=0;stick=null;$('pad').style.transform=''}};
- cv.onpointerdown=e=>{if(drag)return;drag=e;cv.setPointerCapture(e.pointerId)};
- cv.onpointermove=e=>{if(drag?.pointerId!==e.pointerId)return;yaw-=(e.clientX-drag.clientX)*.008;elev=cl(elev+(e.clientY-drag.clientY)*.006,-.2,1.35);drag=e};
- cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(drag?.pointerId===e.pointerId)drag=null};
+ const span=()=>{let [a,b]=fingers.values();return Math.max(5,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+ cv.onpointerdown=e=>{
+  if($('ui').classList.contains('clean')){$('ui').classList.remove('clean');return}
+  if(fingers.size===2)return;
+  fingers.set(e.pointerId,e);cv.setPointerCapture(e.pointerId)
+ };
+ cv.onpointermove=e=>{
+  const old=fingers.get(e.pointerId);if(!old)return;
+  if(fingers.size===2){
+   const before=span();fingers.set(e.pointerId,e);
+   zoom=cl(zoom*before/span(),1.45,13);near=zoom<3;$('inspect').textContent=near?'远看':'近看';
+  }else{
+   yaw-=(e.clientX-old.clientX)*.008;elev=cl(elev+(e.clientY-old.clientY)*.006,-.2,1.35);fingers.set(e.pointerId,e)
+  }
+ };
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>fingers.delete(e.pointerId);
+ cv.addEventListener('webglcontextrestored',()=>{previous=''});
  addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);addEventListener('resize',reset);
  let last=0;
  renderer.setAnimationLoop(now=>{
@@ -121,16 +227,20 @@ async function start(data){
   const sn=Math.sin(yaw),cs=Math.cos(yaw);
   if(dx||dy){
    let vx=dx*cs+dy*sn,vz=dy*cs-dx*sn;
-   const a=cl(x+vx*dt*7,1,1023),b=cl(z+vz*dt*7,1,1023);
+   const a=cl(x+vx*dt*speed,1,1023),b=cl(z+vz*dt*speed,1,1023);
    if(H(a,b)>26.3){x=a;z=b}
-   actor.rotation.y=Math.atan2(vx,vz)
+   const turn=Math.atan2(vx,vz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*14)
   }
   const stamp=[x,z,yaw,elev,zoom,actor.id,actor.rotation.y,cv.width,cv.height].join('/');
   if(stamp===previous)return;
-  previous=stamp;
-  updateTrees(x,z);const h=groundLevel(x,z);sun.position.set(x-5,h+12,z+5);sun.target.position.set(x,h,z);actor.position.set(x,h+actor.userData.base,z);
+  previous=stamp;saveSoon();
+  terrain(x,z);updateTrees(x,z);const h=groundLevel(x,z);sun.position.set(x-5,h+12,z+5);sun.target.position.set(x,h,z);actor.position.set(x,h+actor.userData.base,z);
   cam.position.set(x+sn*zoom*Math.cos(elev),h+.56+zoom*Math.sin(elev),z+cs*zoom*Math.cos(elev));
-  cam.position.y=Math.max(cam.position.y,groundLevel(cam.position.x,cam.position.z)+.22);
+  for(let i=1;i<=12;i++){
+    const t=i/12;
+    const floor=groundLevel(x+(cam.position.x-x)*t,z+(cam.position.z-z)*t)+.2;
+    cam.position.y=Math.max(cam.position.y,h+.52+(floor-h-.52)/t);
+  }
   cam.lookAt(x,h+.52,z);renderer.render(scene,cam)
  });
 }
